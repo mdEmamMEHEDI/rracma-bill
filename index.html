@@ -67,22 +67,28 @@ table td{border:0}
 body.cap #rows td::before{content:none!important}
 #foot{display:none}
 @media print{#foot{display:block;position:fixed;right:8mm;bottom:6mm;font-size:9px;color:#777}#msg{display:none}.paper{padding:14mm 12mm!important}}
-.bar{max-width:814px;margin:0 auto;justify-content:space-between;align-items:center;gap:10px}
+.bar{max-width:814px;margin:0 auto;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
 .grp{display:flex;gap:8px;flex-wrap:wrap}
-.bar button{border-radius:8px;border-color:#c3cad6;padding:9px 16px;font:600 15px system-ui,sans-serif}
-.bar button:hover{border-color:#2457c5}
+.bar button{height:38px;border-radius:6px;border-color:#d6dae1;padding:8px 13px;font:600 14px system-ui,sans-serif;box-shadow:0 1px 2px rgba(18,24,40,.04);transition:border-color .15s,background .15s,transform .15s}
+.bar button:hover{border-color:#aeb5c2;background:#f8f9fb}
+.bar button:active{transform:translateY(1px)}
+.bar #bold{min-width:70px}
+.bar #bold b{display:inline-grid;width:20px;height:20px;place-items:center;margin-right:5px;border:1px solid #cbd1da;border-radius:4px;font-size:13px}
+.bar #reset{border-color:#d9c2c2;color:#9b3a3a}
+.bar #reset:hover{border-color:#c68d8d;background:#fff7f7}
 button:focus-visible{outline:3px solid #6c9bff;outline-offset:2px}
 .bar #pdf{background:#2457c5;border-color:#2457c5;color:#fff}
 .bar #share{background:#147a46;border-color:#147a46;color:#fff}
+.bar #pdf:hover,.bar #share:hover{filter:brightness(.96)}
 .out{margin-left:auto}
-@media screen and (max-width:700px){.bar{flex-wrap:wrap}.grp{width:100%;flex-wrap:nowrap}.out{order:-1;justify-content:flex-end}.out button{flex:0 1 auto!important;padding:4px 16px!important}}
+@media screen and (max-width:700px){.bar{flex-wrap:wrap;padding:8px}.grp{width:100%;flex-wrap:nowrap}.bar button{height:44px;padding:4px 10px}.out{order:-1;justify-content:flex-end}.out button{flex:0 1 auto!important;padding:4px 12px!important}}
 @media print{.bar{display:none}}
 </style>
 </head>
 <body>
 <div class="bar">
-<div class="grp"><button id="bold" title="Ctrl+B"><b>B</b> Bold</button><button id="add">+ Notun row</button><button id="reset">Notun bill (shob muche din)</button></div>
-<div class="grp out"><button id="share">📤 Share</button><button id="pdf">⬇ Export PDF</button></div>
+<div class="grp"><button id="bold" title="Bold (Ctrl+B)"><b>B</b> Bold</button><button id="add">+ New Row</button><button id="reset">New Bill (Erase All)</button></div>
+<div class="grp out"><button id="share">Share</button><button id="pdf">Export PDF</button></div>
 </div>
 <div id="msg" role="status" style="text-align:center;padding:0 10px 8px"></div>
 <div class="scroll"><div class="paper">
@@ -91,7 +97,7 @@ button:focus-visible{outline:3px solid #6c9bff;outline-offset:2px}
 <h2>SUMMARY BILL</h2>
 <div class="meta">
 <div>Bill No: <div class="ed" id="bill" contenteditable></div></div>
-<div>Date: <div class="ed" id="date" contenteditable></div> <button type="button" class="cal" id="calBtn" aria-label="Calendar">📅</button> <button type="button" class="cal" id="today">Today</button><div id="pop" hidden></div></div>
+<div>Date: <div class="ed" id="date" contenteditable></div> <button type="button" class="cal" id="calBtn" aria-label="Calendar">Date</button> <button type="button" class="cal" id="today">Today</button><div id="pop" hidden></div></div>
 </div>
 <table>
 <colgroup><col style="width:9%"><col style="width:37%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
@@ -162,7 +168,7 @@ function render(){
    if(k==='vo'){t.setAttribute('enterkeyhint','enter');t.addEventListener('beforeinput',e=>{if(e.inputType==='insertParagraph'){e.preventDefault();document.execCommand('insertLineBreak')}});t.title='Koyekta voucher: comma, space ba Enter diye likhun';t.onblur=()=>{if(t.querySelector('b,strong,[style*=bold]'))return;r[k]=t.innerHTML=esc(t.innerText.split(/[\s,]+/).filter(Boolean).join('\n'));save()}}
    td.append(t);tr.append(td);
   }
-  const b=document.createElement('button');b.className='del';b.textContent='Row muchun';
+  const b=document.createElement('button');b.className='del';b.textContent='Delete Row';
   b.onclick=()=>{data.rows.splice(i,1);save();render()};
   tr.firstChild.append(b);$('rows').append(tr);
  });
@@ -178,8 +184,8 @@ $('add').onclick=()=>{data.rows.push({sl:String(data.rows.length+1).padStart(2,'
 let armed;
 $('reset').onclick=e=>{
  const b=e.target;
- if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Notun bill (shob muche din)'},3000);b.textContent='Nishchit? Abar chapun';return}
- clearTimeout(armed);armed=0;b.textContent='Notun bill (shob muche din)';
+ if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New Bill (Erase All)'},3000);b.textContent='Confirm? Press Again';return}
+ clearTimeout(armed);armed=0;b.textContent='New Bill (Erase All)';
  data={html:1,s:data.s,bill:'',date:new Date().toLocaleDateString('en-GB').replace(/\//g,'.'),rows:[{sl:'01.',desc:'',vo:'',amt:'',rem:''}]};
  $('bill').innerHTML='';$('date').innerHTML=data.date;save();render();
 };
@@ -226,7 +232,7 @@ async function makePdf(){
 }
 async function download(pdf,name){const d=await dl;if(d)await d.save({filename:name,data:pdf.output('blob')});else pdf.save(name)}
 async function run(share){
- const msg=$('msg');msg.textContent='PDF toiri hocche...';
+ const msg=$('msg');msg.textContent='Creating PDF...';
  try{
   const {pdf,name}=await makePdf();
   if(share){
@@ -234,10 +240,10 @@ async function run(share){
    try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});msg.textContent='';return}
    }catch(e){if(e.name==='AbortError'){msg.textContent='';return}}
-   await download(pdf,name);msg.textContent='Ekhane sorasori share kora gelo na. PDF save korun, tarpor WhatsApp ba Messenger e attach korun: '+name;return;
+   await download(pdf,name);msg.textContent='Direct sharing is unavailable. Save the PDF, then attach it to WhatsApp or Messenger: '+name;return;
   }
-  await download(pdf,name);msg.textContent='File: '+name;
- }catch(e){msg.textContent='PDF save hoyni. Abar chapun.'}
+  await download(pdf,name);msg.textContent='Saved: '+name;
+ }catch(e){msg.textContent='PDF could not be saved. Please try again.'}
 }
 $('pdf').onclick=()=>run(false);
 $('share').onclick=()=>run(true);
