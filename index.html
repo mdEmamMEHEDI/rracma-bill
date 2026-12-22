@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RRACMA Summary Bill</title>
+<meta name="claude:search" content="An editable summary bill form for an apartment management association. Fill in bill number, date, items, vouchers, amounts and remarks; the total and the amount in words are calculated automatically. It looks like a printed paper bill with signature lines.">
+<style>
+:root{box-sizing:border-box;--bg:#dfe3e8;--ink:#1d2430;--bar:#fff;--edit:#eef4ff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171b22;--ink:#e8ebf0;--bar:#232933;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171b22;--ink:#e8ebf0;--bar:#232933;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Times New Roman",Tinos,serif}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px}
+button{font:inherit;padding:7px 14px;background:var(--bar);color:var(--ink);border:1px solid #8a93a3;border-radius:4px;cursor:pointer}
+.scroll{overflow-x:auto;padding:0 10px 24px}
+.paper{width:794px;margin:auto;background:#fff;color:#000;padding:56px 48px 70px}
+h1{margin:0;text-align:center;font-size:24px;font-style:italic}
+.addr{text-align:center}
+h2{text-align:center;font-style:italic;text-decoration:underline;font-size:21px;margin:42px 0 24px}
+.meta{display:flex;justify-content:space-between;margin-bottom:10px}
+input,textarea{font:inherit;color:#000;background:transparent;border:0;padding:2px 5px;width:100%}
+.meta input{width:150px;border-bottom:1px dotted #000}
+.ed{min-height:1.2em;padding:2px 5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ed:hover,.ed:focus,[data-k]:hover,[data-k]:focus{background:var(--edit);outline:0}
+.meta .ed{display:inline-block;min-width:130px;border-bottom:1px dotted #000}
+input:hover,textarea:hover,input:focus,textarea:focus{background:var(--edit);outline:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border:1px solid #000;vertical-align:top;padding:1px}
+th{font-style:italic}
+.sl .ed,.vo .ed{text-align:center}
+.am .ed{text-align:right}
+#fill td{height:360px;position:relative}
+#fill svg{position:absolute;inset:8px 14px;width:calc(100% - 28px);height:calc(100% - 16px)}
+.del{display:block;margin:auto;padding:0 6px;font-size:13px;background:#fff;color:#a00;border-color:#d9a0a0}
+.total td{padding:3px 6px;text-align:right}
+.words{display:flex;gap:30px;margin-top:36px;font-weight:bold;font-style:italic}
+.words span:first-child{white-space:nowrap}
+.sign{display:flex;justify-content:space-around;margin-top:90px;text-align:center;line-height:1.25}
+.sign div{border-top:2px solid #000;width:165px;padding-top:4px}
+@media screen and (max-width:700px){
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-wrap:nowrap;padding:8px}
+.bar button{flex:1;min-height:46px;font-size:16px;padding:4px}
+.paper{width:100%;padding:20px 12px;font-size:18px}
+h1{font-size:20px}h2{margin:20px 0 14px}
+.meta{flex-direction:column;gap:10px}
+table,tbody,tr,td{display:block;width:100%}
+thead,colgroup,#fill{display:none}
+table td{border:0}
+#rows tr{border:2px solid #000;border-radius:6px;padding:8px;margin-bottom:14px}
+#rows td::before{content:attr(data-l);display:block;font-size:15px;font-weight:bold;margin-top:8px}
+#rows .ed{border:1px solid #999;border-radius:4px;min-height:44px;padding:9px;text-align:left}
+.del{margin:8px 0 0 auto;min-height:40px;padding:0 14px}
+.total{display:flex;justify-content:space-between;border:2px solid #000;font-weight:bold}
+.total td{width:auto}.total td:empty{display:none}
+.words{flex-direction:column;gap:4px;margin-top:18px}
+.sign{flex-direction:column;align-items:center;gap:45px;margin-top:60px}
+}
+@media print{@page{size:A4;margin:0}.bar,.del{display:none}body{background:#fff}.scroll{padding:0;overflow:visible}.paper{width:100%;padding:20px}.ed,[data-k]{background:transparent!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.cal{color:#000;background:#fff;padding:6px 10px;font-size:16px}
+#pop{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:280px;max-width:100%;margin-top:6px;padding:6px;border:1px solid #000;background:#fff;text-align:center}
+#pop[hidden]{display:none}
+#pop button{color:#000;background:#fff;padding:6px 0;border-color:#ccc}
+@media print{.cal,#pop{display:none!important}}
+.am .ed:not(:empty)::after,#total::after{content:" ৳"}
+body.cap #rows td::before{content:none!important}
+#foot{display:none}
+@media print{#foot{display:block;position:fixed;right:8mm;bottom:6mm;font-size:9px;color:#777}#msg{display:none}.paper{padding:14mm 12mm!important}}
+.bar{max-width:814px;margin:0 auto;justify-content:space-between;align-items:center;gap:10px}
+.grp{display:flex;gap:8px;flex-wrap:wrap}
+.bar button{border-radius:8px;border-color:#c3cad6;padding:9px 16px;font:600 15px system-ui,sans-serif}
+.bar button:hover{border-color:#2457c5}
+button:focus-visible{outline:3px solid #6c9bff;outline-offset:2px}
+.bar #pdf{background:#2457c5;border-color:#2457c5;color:#fff}
+.bar #share{background:#147a46;border-color:#147a46;color:#fff}
+.out{margin-left:auto}
+@media screen and (max-width:700px){.bar{flex-wrap:wrap}.grp{width:100%;flex-wrap:nowrap}.out{order:-1;justify-content:flex-end}.out button{flex:0 1 auto!important;padding:4px 16px!important}}
+@media print{.bar{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+<div class="grp"><button id="bold" title="Ctrl+B"><b>B</b> Bold</button><button id="add">+ Notun row</button><button id="reset">Notun bill (shob muche din)</button></div>
+<div class="grp out"><button id="share">📤 Share</button><button id="pdf">⬇ Export PDF</button></div>
+</div>
+<div id="msg" role="status" style="text-align:center;padding:0 10px 8px"></div>
+<div class="scroll"><div class="paper">
+<h1>Resorta Radiant Apartments Common Management Association</h1>
+<div class="addr">4/5, Iqbal Road, Block-A, Mohammadpur, Dhaka-1207.</div>
+<h2>SUMMARY BILL</h2>
+<div class="meta">
+<div>Bill No: <div class="ed" id="bill" contenteditable></div></div>
+<div>Date: <div class="ed" id="date" contenteditable></div> <button type="button" class="cal" id="calBtn" aria-label="Calendar">📅</button> <button type="button" class="cal" id="today">Today</button><div id="pop" hidden></div></div>
+</div>
+<table>
+<colgroup><col style="width:9%"><col style="width:37%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
+<thead><tr><th>Sl No.</th><th>Description of item/goods/services</th><th>Voucher No.</th><th>Amount (Tk.)</th><th>Remarks</th></tr></thead>
+<tbody id="rows"></tbody>
+<tbody><tr id="fill"><td></td><td></td><td></td><td><svg viewBox="0 0 10 10" preserveAspectRatio="none"><line x1="0" y1="10" x2="10" y2="0" stroke="#000" vector-effect="non-scaling-stroke"/></svg></td><td></td></tr>
+<tr class="total"><td></td><td>Total Amount =</td><td></td><td id="total"></td><td></td></tr></tbody>
+</table>
+<div class="words"><span>Amount in words:</span><span id="words"></span></div>
+<div class="sign">
+<div>Check By<br>Finance Secretary<br>RRACMA</div>
+<div>Recommended by<br>General Secretary<br>RRACMA</div>
+<div>Approved by<br>President<br>RRACMA</div>
+</div>
+</div></div>
+<div id="foot"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), KEY='rracma-bill';
+const sample={bill:'',date:'15.12.2026',rows:[{sl:'01.',desc:'Being paid as Monthly Additional pay to Mr. Anik, Facilities Assistant Worked under RSRD Complex Through RRCMA for the Month of Octobar, 2026 to December, 2026.',vo:'',amt:'9,000.00',rem:''}]};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const toHtml=d=>{if(!d.html){d.bill=esc(d.bill);d.date=esc(d.date);d.rows.forEach(r=>{for(const k in r)r[k]=esc(r[k])});d.html=1}return d};
+const text=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+let data=JSON.parse(JSON.stringify(sample));
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rows)data=s}catch(e){}
+toHtml(data);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+// amount in paisa; accepts commas and Bangla digits
+const paisa=v=>{const n=parseFloat(String(v).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^0-9.\-]/g,''));return isFinite(n)?Math.round(n*100):0};
+const money=p=>(p/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ones='Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
+const tens='x x Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ');
+function say(n){
+ if(n<20)return ones[n];
+ if(n<100)return tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');
+ for(const [v,name] of [[1e7,'Crore'],[1e5,'Lakh'],[1e3,'Thousand'],[100,'Hundred']])
+  if(n>=v)return say(Math.floor(n/v))+' '+name+(n%v?' '+say(n%v):'');
+}
+function calc(){
+ const t=data.rows.reduce((a,r)=>a+paisa(text(r.amt)),0), a=Math.abs(t), p=a%100;
+ $('total').textContent=money(t);
+ $('words').textContent=(t<0?'Minus ':'')+say(Math.floor(a/100))+(p?' Taka and '+say(p)+' Paisa':'')+' (only)';
+ $('fill').firstElementChild.parentNode.querySelector('td').style.height=Math.max(60,400-data.rows.length*70)+'px';
+}
+// adds commas (hazar, lakh, crore) while typing and keeps the cursor in place
+function live(t){
+ const sel=getSelection();if(!sel.rangeCount)return;
+ const clean=v=>v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^0-9.]/g,'');
+ const rg=sel.getRangeAt(0).cloneRange();rg.setStart(t,0);let n=clean(rg.toString()).length;
+ const old=t.textContent,[i,...d]=clean(old).split('.');
+ const out=(old.trim().startsWith('-')?'-':'')+(i?Number(i).toLocaleString('en-IN'):'')+(d.length?'.'+d.join('').slice(0,2):'');
+ if(out===old)return;
+ const bold=t.querySelector('b,strong,[style*=bold]');
+ t.innerHTML=bold?'<b></b>':'';const box=bold?t.firstChild:t,node=document.createTextNode(out);box.append(node);
+ let pos=0;while(pos<out.length&&n>0){if(/[0-9.]/.test(out[pos]))n--;pos++}
+ sel.collapse(node,pos);
+}
+function render(){
+ $('rows').innerHTML='';
+ data.rows.forEach((r,i)=>{
+  const tr=document.createElement('tr');
+  for(const [k,cls,label] of [['sl','sl','Sl No'],['desc','','Description'],['vo','vo','Voucher No'],['amt','am','Amount'],['rem','','Remarks']]){
+   const td=document.createElement('td'),t=document.createElement('div');
+   td.dataset.l=label;td.className=cls;t.className='ed';t.contentEditable=true;t.innerHTML=r[k];t.setAttribute('aria-label',label);
+   t.oninput=()=>{if(k==='amt')live(t);r[k]=t.innerHTML;calc();save()};
+   if(k==='amt')t.onblur=()=>{const v=t.textContent;if(/\d|[০-৯]/.test(v)){const m=money(paisa(v));r[k]=t.innerHTML=t.querySelector('b,strong,[style*=bold]')?'<b>'+m+'</b>':m;save()}};
+   if(k==='vo'){t.setAttribute('enterkeyhint','enter');t.addEventListener('beforeinput',e=>{if(e.inputType==='insertParagraph'){e.preventDefault();document.execCommand('insertLineBreak')}});t.title='Koyekta voucher: comma, space ba Enter diye likhun';t.onblur=()=>{if(t.querySelector('b,strong,[style*=bold]'))return;r[k]=t.innerHTML=esc(t.innerText.split(/[\s,]+/).filter(Boolean).join('\n'));save()}}
+   td.append(t);tr.append(td);
+  }
+  const b=document.createElement('button');b.className='del';b.textContent='Row muchun';
+  b.onclick=()=>{data.rows.splice(i,1);save();render()};
+  tr.firstChild.append(b);$('rows').append(tr);
+ });
+ calc();
+}
+for(const k of ['bill','date']){$(k).innerHTML=data[k];$(k).oninput=()=>{data[k]=$(k).innerHTML;save()}}
+data.s=data.s||{};
+document.querySelectorAll('h1,.addr,h2,th,.sign div').forEach((el,i)=>{el.contentEditable=true;el.dataset.k=i;if(data.s[i]!==undefined)el.innerHTML=data.s[i];el.oninput=()=>{data.s[i]=el.innerHTML;save()}});
+document.addEventListener('paste',e=>{if(!e.target.closest||!e.target.isContentEditable)return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
+$('bold').onmousedown=e=>e.preventDefault();
+$('bold').onclick=()=>{const el=document.activeElement;if(!el.isContentEditable)return;const s=getSelection(),whole=s.isCollapsed;if(whole)s.selectAllChildren(el);document.execCommand('bold');if(whole)s.collapseToEnd()};
+$('add').onclick=()=>{data.rows.push({sl:String(data.rows.length+1).padStart(2,'0')+'.',desc:'',vo:'',amt:'',rem:''});save();render()};
+let armed;
+$('reset').onclick=e=>{
+ const b=e.target;
+ if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Notun bill (shob muche din)'},3000);b.textContent='Nishchit? Abar chapun';return}
+ clearTimeout(armed);armed=0;b.textContent='Notun bill (shob muche din)';
+ data={html:1,s:data.s,bill:'',date:new Date().toLocaleDateString('en-GB').replace(/\//g,'.'),rows:[{sl:'01.',desc:'',vo:'',amt:'',rem:''}]};
+ $('bill').innerHTML='';$('date').innerHTML=data.date;save();render();
+};
+let view=new Date();
+const setDate=d=>{data.date=[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,'0')).join('.')+'.'+d.getFullYear();$('date').innerHTML=data.date;$('pop').hidden=true;save()};
+function cal(){
+ const y=view.getFullYear(),m=view.getMonth(),p=$('pop');p.innerHTML='';
+ const add=(txt,fn,span)=>{const b=document.createElement(fn?'button':'span');b.textContent=txt;if(fn){b.type='button';b.onclick=fn}if(span)b.style.gridColumn='span '+span;p.append(b)};
+ add('‹',()=>{view=new Date(y,m-1,1);cal()});
+ add(view.toLocaleString('en-GB',{month:'long',year:'numeric'}),null,5);
+ add('›',()=>{view=new Date(y,m+1,1);cal()});
+ ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>add(d));
+ for(let i=new Date(y,m,1).getDay();i>0;i--)add('');
+ for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++)add(d,()=>setDate(new Date(y,m,d)));
+}
+$('calBtn').onclick=()=>{$('pop').hidden=!$('pop').hidden;if(!$('pop').hidden){view=new Date();cal()}};
+$('today').onclick=()=>setDate(new Date());
+// file name: who was paid - month(s) - bill date
+function fileName(){
+ const desc=(document.querySelector('#rows td:nth-child(2) .ed')?.innerText||'').replace(/\s+/g,' ').trim();
+ const m=desc.match(/\bpa(?:id|y)\s+to\s+(.+)/i);
+ const who=(m?m[1]:desc).split(/\s+(?:worked|through|for)\b/i)[0].slice(0,60);
+ const month=desc.match(/months?\s+of\s+(.+?\d{4}(?:\s*(?:to|-)\s*.+?\d{4})?)/i);
+ return [who,$('date').textContent.trim()].filter(Boolean).join(' - ').replace(/[\\\/:*?"<>|]+/g,'-')||'Summary Bill';
+}
+const dl=window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null);
+async function makePdf(){
+ const name=fileName()+'.pdf';document.body.classList.add('cap');
+ try{
+  const c=await html2canvas(document.querySelector('.paper'),{scale:2,backgroundColor:'#fff',windowWidth:1000,onclone:doc=>{
+   doc.querySelectorAll('.del,.cal,#pop,.bar').forEach(e=>e.style.display='none');
+   const st=doc.createElement('style');st.textContent='#rows td::before{content:none!important}#rows tr:last-child td{border-bottom:0!important}#fill td{border-top:0!important}.ed{border-color:transparent!important}.meta .ed{border-bottom:1px dotted #000!important}';doc.head.append(st);
+   const svg=doc.querySelector('#fill svg'),w=svg.parentNode.clientWidth-28,h=svg.parentNode.clientHeight-16,l=svg.firstElementChild;
+   svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('width',w);svg.setAttribute('height',h);
+   l.setAttribute('y1',h);l.setAttribute('x2',w);
+  }});
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),k=Math.min(210/c.width,285/c.height);
+  pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',(210-c.width*k)/2,0,c.width*k,c.height*k);
+  const gen=new Date().toLocaleDateString('en-GB').replace(/\//g,'.');
+  pdf.setFontSize(7);pdf.setTextColor(130);
+  pdf.text(stamp(),204,292,{align:'right'});
+  return {pdf,name};
+ }finally{document.body.classList.remove('cap')}
+}
+async function download(pdf,name){const d=await dl;if(d)await d.save({filename:name,data:pdf.output('blob')});else pdf.save(name)}
+async function run(share){
+ const msg=$('msg');msg.textContent='PDF toiri hocche...';
+ try{
+  const {pdf,name}=await makePdf();
+  if(share){
+   const file=new File([pdf.output('blob')],name,{type:'application/pdf'});
+   try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});msg.textContent='';return}
+   }catch(e){if(e.name==='AbortError'){msg.textContent='';return}}
+   await download(pdf,name);msg.textContent='Ekhane sorasori share kora gelo na. PDF save korun, tarpor WhatsApp ba Messenger e attach korun: '+name;return;
+  }
+  await download(pdf,name);msg.textContent='File: '+name;
+ }catch(e){msg.textContent='PDF save hoyni. Abar chapun.'}
+}
+$('pdf').onclick=()=>run(false);
+$('share').onclick=()=>run(true);
+const stamp=()=>{const d=new Date();return 'Generated by: Emam Mehedi, Email: emam241-35-024@diu.edu.bd  |  '+d.toLocaleDateString('en-GB').replace(/\//g,'.')+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})};
+const foot=()=>{$('foot').textContent=stamp()};
+foot();addEventListener('beforeprint',()=>{foot();document.title=fileName()});
+render();
+</script>
+</body>
+</html>
