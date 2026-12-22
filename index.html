@@ -6,14 +6,17 @@
 <title>RRACMA Summary Bill</title>
 <meta name="claude:search" content="An editable summary bill form for an apartment management association. Fill in bill number, date, items, vouchers, amounts and remarks; the total and the amount in words are calculated automatically. It looks like a printed paper bill with signature lines.">
 <style>
-:root{box-sizing:border-box;--bg:#dfe3e8;--ink:#1d2430;--bar:#fff;--edit:#eef4ff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{box-sizing:border-box;--bg:#dfe3e8;--ink:#1d2430;--bar:#fff;--edit:#eef4ff;--accent:#2563eb;--danger:#b42318;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171b22;--ink:#e8ebf0;--bar:#232933;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#171b22;--ink:#e8ebf0;--bar:#232933;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Times New Roman",Tinos,serif}
 .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px}
-button{font:inherit;padding:7px 14px;background:var(--bar);color:var(--ink);border:1px solid #8a93a3;border-radius:4px;cursor:pointer}
+button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:650;line-height:1;padding:9px 14px;background:var(--bar);color:var(--ink);border:1px solid #d0d5dd;border-radius:8px;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+button:hover{border-color:#98a2b3;box-shadow:0 2px 5px rgba(16,24,40,.08)}
+button:active{transform:translateY(1px);box-shadow:none}
+button:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
 .scroll{overflow-x:auto;padding:0 10px 24px}
 .paper{width:794px;margin:auto;background:#fff;color:#000;padding:56px 48px 70px}
 h1{margin:0;text-align:center;font-size:24px;font-style:italic}
@@ -33,7 +36,8 @@ th{font-style:italic}
 .am .ed{text-align:right}
 #fill td{height:360px;position:relative}
 #fill svg{position:absolute;inset:8px 14px;width:calc(100% - 28px);height:calc(100% - 16px)}
-.del{display:block;margin:auto;padding:0 6px;font-size:13px;background:#fff;color:#a00;border-color:#d9a0a0}
+.del{display:inline-flex;align-items:center;justify-content:center;margin:auto;padding:7px 10px;font-size:12px;background:#fff;color:var(--danger);border-color:#f1c8c4;border-radius:7px;box-shadow:none}
+.del:hover{background:#fff5f4;border-color:#e7a9a3;box-shadow:none}
 .total td{padding:3px 6px;text-align:right}
 .words{display:flex;gap:30px;margin-top:36px;font-weight:bold;font-style:italic}
 .words span:first-child{white-space:nowrap}
@@ -58,7 +62,8 @@ table td{border:0}
 .sign{flex-direction:column;align-items:center;gap:45px;margin-top:60px}
 }
 @media print{@page{size:A4;margin:0}.bar,.del{display:none}body{background:#fff}.scroll{padding:0;overflow:visible}.paper{width:100%;padding:20px}.ed,[data-k]{background:transparent!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-.cal{color:#000;background:#fff;padding:6px 10px;font-size:16px}
+.cal{height:34px;color:#344054;background:#fff;padding:7px 10px;font-size:13px;border-color:#d0d5dd;border-radius:7px}
+.cal:hover{background:#f9fafb;border-color:#98a2b3}
 #pop{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:280px;max-width:100%;margin-top:6px;padding:6px;border:1px solid #000;background:#fff;text-align:center}
 #pop[hidden]{display:none}
 #pop button{color:#000;background:#fff;padding:6px 0;border-color:#ccc}
@@ -67,21 +72,23 @@ table td{border:0}
 body.cap #rows td::before{content:none!important}
 #foot{display:none}
 @media print{#foot{display:block;position:fixed;right:8mm;bottom:6mm;font-size:9px;color:#777}#msg{display:none}.paper{padding:14mm 12mm!important}}
-.bar{max-width:814px;margin:0 auto;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
-.grp{display:flex;gap:8px;flex-wrap:wrap}
-.bar button{height:38px;border-radius:6px;border-color:#d6dae1;padding:8px 13px;font:600 14px system-ui,sans-serif;box-shadow:0 1px 2px rgba(18,24,40,.04);transition:border-color .15s,background .15s,transform .15s}
-.bar button:hover{border-color:#aeb5c2;background:#f8f9fb}
-.bar button:active{transform:translateY(1px)}
-.bar #bold{min-width:70px}
-.bar #bold b{display:inline-grid;width:20px;height:20px;place-items:center;margin-right:5px;border:1px solid #cbd1da;border-radius:4px;font-size:13px}
-.bar #reset{border-color:#d9c2c2;color:#9b3a3a}
-.bar #reset:hover{border-color:#c68d8d;background:#fff7f7}
+.bar{max-width:814px;margin:0 auto;justify-content:space-between;align-items:center;gap:10px;padding:12px 0}
+.grp{display:flex;gap:7px;flex-wrap:wrap}
+.bar button{height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border-color:#d0d5dd;padding:8px 13px;font-size:13px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.bar button:hover{background:#f9fafb;border-color:#98a2b3;box-shadow:0 3px 8px rgba(16,24,40,.08)}
+.bar button:active{box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.bar #bold{min-width:76px;background:#fff}
+.bar #bold b{display:inline-grid;width:22px;height:22px;place-items:center;margin-right:7px;border:1px solid #d0d5dd;border-radius:5px;background:#fff;font-size:13px}
+.bar #add{color:#344054}
+.bar #reset{border-color:#f1c8c4;color:var(--danger);background:#fff}
+.bar #reset:hover{border-color:#e7a9a3;background:#fff5f4}
 button:focus-visible{outline:3px solid #6c9bff;outline-offset:2px}
-.bar #pdf{background:#2457c5;border-color:#2457c5;color:#fff}
-.bar #share{background:#147a46;border-color:#147a46;color:#fff}
-.bar #pdf:hover,.bar #share:hover{filter:brightness(.96)}
+.bar #pdf{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.18)}
+.bar #share{background:#067647;border-color:#067647;color:#fff;box-shadow:0 2px 6px rgba(6,118,71,.14)}
+.bar #pdf:hover{background:#1d4ed8;border-color:#1d4ed8}
+.bar #share:hover{background:#05603a;border-color:#05603a}
 .out{margin-left:auto}
-@media screen and (max-width:700px){.bar{flex-wrap:wrap;padding:8px}.grp{width:100%;flex-wrap:nowrap}.bar button{height:44px;padding:4px 10px}.out{order:-1;justify-content:flex-end}.out button{flex:0 1 auto!important;padding:4px 12px!important}}
+@media screen and (max-width:700px){.bar{flex-wrap:wrap;padding:8px}.grp{width:100%;flex-wrap:nowrap}.bar button{height:44px;font-size:13px;padding:4px 10px}.out{order:-1;justify-content:flex-end}.out button{flex:0 1 auto!important;padding:4px 12px!important}}
 @media print{.bar{display:none}}
 </style>
 </head>
